@@ -5,7 +5,7 @@
 ;---------------------------------------------------------------------------
 ; Build-time defines (set by makensis -D or in the workflow)
 ;   ROBOMATE_VERSION  display version          (default "dev")
-;   ROBOMATE_REF      git ref to pin           (default "main")
+;   ROBOMATE_REF      git ref to pin           (default "latest")
 ;   ROBOMATE_SOURCE   git URL or PyPI name     (default git+https://...)
 ;---------------------------------------------------------------------------
 
@@ -13,10 +13,10 @@
   !define ROBOMATE_VERSION "dev"
 !endif
 !ifndef ROBOMATE_REF
-  !define ROBOMATE_REF "main"
+  !define ROBOMATE_REF "latest"
 !endif
 !ifndef ROBOMATE_SOURCE
-  !define ROBOMATE_SOURCE "git+https://github.com/RoboNater/robomate.git"
+  !define ROBOMATE_SOURCE "git+https://github.com/ghcaveman/robomate.git"
 !endif
 
 ;---------------------------------------------------------------------------

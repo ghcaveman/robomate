@@ -83,13 +83,43 @@ Function envDetectPage
     StrCpy $MSYS2_FOUND "0"
     StrCpy $MSYS2_DIR ""
 
-    ; Check common locations
+    ; Check common locations (bash.exe or msys2_shell.cmd as sentinel)
     IfFileExists "C:\msys64\usr\bin\bash.exe" 0 +3
         StrCpy $MSYS2_DIR "C:\msys64"
         StrCpy $MSYS2_FOUND "1"
         Goto msys2_done
 
+    IfFileExists "C:\msys64\msys2_shell.cmd" 0 +3
+        StrCpy $MSYS2_DIR "C:\msys64"
+        StrCpy $MSYS2_FOUND "1"
+        Goto msys2_done
+
+    IfFileExists "$PROGRAMFILES\msys64\usr\bin\bash.exe" 0 +3
+        StrCpy $MSYS2_DIR "$PROGRAMFILES\msys64"
+        StrCpy $MSYS2_FOUND "1"
+        Goto msys2_done
+
+    IfFileExists "$PROGRAMFILES\msys64\msys2_shell.cmd" 0 +3
+        StrCpy $MSYS2_DIR "$PROGRAMFILES\msys64"
+        StrCpy $MSYS2_FOUND "1"
+        Goto msys2_done
+
+    IfFileExists "$PROGRAMFILES64\msys64\usr\bin\bash.exe" 0 +3
+        StrCpy $MSYS2_DIR "$PROGRAMFILES64\msys64"
+        StrCpy $MSYS2_FOUND "1"
+        Goto msys2_done
+
+    IfFileExists "$PROGRAMFILES64\msys64\msys2_shell.cmd" 0 +3
+        StrCpy $MSYS2_DIR "$PROGRAMFILES64\msys64"
+        StrCpy $MSYS2_FOUND "1"
+        Goto msys2_done
+
     IfFileExists "$PROGRAMFILES\MSYS2\usr\bin\bash.exe" 0 +3
+        StrCpy $MSYS2_DIR "$PROGRAMFILES\MSYS2"
+        StrCpy $MSYS2_FOUND "1"
+        Goto msys2_done
+
+    IfFileExists "$PROGRAMFILES\MSYS2\msys2_shell.cmd" 0 +3
         StrCpy $MSYS2_DIR "$PROGRAMFILES\MSYS2"
         StrCpy $MSYS2_FOUND "1"
         Goto msys2_done
@@ -99,10 +129,19 @@ Function envDetectPage
         StrCpy $MSYS2_FOUND "1"
         Goto msys2_done
 
+    IfFileExists "$PROGRAMFILES64\MSYS2\msys2_shell.cmd" 0 +3
+        StrCpy $MSYS2_DIR "$PROGRAMFILES64\MSYS2"
+        StrCpy $MSYS2_FOUND "1"
+        Goto msys2_done
+
     ; Check registry (MSYS2 sometimes registers here)
     ReadRegStr $0 HKCU "Software\MSYS2" "InstallDir"
     StrCmp $0 "" msys2_done 0
-    IfFileExists "$0\usr\bin\bash.exe" 0 msys2_done
+    IfFileExists "$0\usr\bin\bash.exe" 0 +3
+        StrCpy $MSYS2_DIR $0
+        StrCpy $MSYS2_FOUND "1"
+        Goto msys2_done
+    IfFileExists "$0\msys2_shell.cmd" 0 msys2_done
         StrCpy $MSYS2_DIR $0
         StrCpy $MSYS2_FOUND "1"
 

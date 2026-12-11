@@ -94,13 +94,17 @@ Function envDetectPage
         StrCpy $MSYS2_FOUND "1"
         Goto msys2_done
 
-    ; Literal "C:\Program Files\msys64" — $PROGRAMFILES resolves to
-    ; "Program Files (x86)" when the installer is 32-bit, so we
-    ; hardcode the 64-bit path to catch the common MSYS2 install.
-    IfFileExists "C:\Program Files\msys64\usr\bin\bash.exe" 0 +3
+    ; DEBUG: show what NSIS sees for $PROGRAMFILES
+    MessageBox MB_OK "DEBUG: $$PROGRAMFILES = $PROGRAMFILES"
+
+    ; Literal "C:\Program Files\msys64" check
+    IfFileExists "C:\Program Files\msys64\usr\bin\bash.exe" 0 +4
+        MessageBox MB_OK "DEBUG: FOUND C:\Program Files\msys64\usr\bin\bash.exe"
         StrCpy $MSYS2_DIR "C:\Program Files\msys64"
         StrCpy $MSYS2_FOUND "1"
         Goto msys2_done
+
+    MessageBox MB_OK "DEBUG: NOT found C:\Program Files\msys64\usr\bin\bash.exe"
 
     IfFileExists "C:\Program Files\msys64\msys2_shell.cmd" 0 +3
         StrCpy $MSYS2_DIR "C:\Program Files\msys64"

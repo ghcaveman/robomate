@@ -83,54 +83,56 @@ Function envDetectPage
     StrCpy $MSYS2_FOUND "0"
     StrCpy $MSYS2_DIR ""
 
-    ; Check common locations (bash.exe or msys2_shell.cmd as sentinel)
-    IfFileExists "C:\msys64\usr\bin\bash.exe" 0 +3
+    ; Check common locations for MSYS2
+    ${If} ${FileExists} "C:\msys64\usr\bin\bash.exe"
         StrCpy $MSYS2_DIR "C:\msys64"
         StrCpy $MSYS2_FOUND "1"
         Goto msys2_done
+    ${EndIf}
 
-    IfFileExists "C:\msys64\msys2_shell.cmd" 0 +3
+    ${If} ${FileExists} "C:\msys64\msys2_shell.cmd"
         StrCpy $MSYS2_DIR "C:\msys64"
         StrCpy $MSYS2_FOUND "1"
         Goto msys2_done
+    ${EndIf}
 
-    ; DEBUG: show what NSIS sees for $PROGRAMFILES
-    MessageBox MB_OK "DEBUG: $$PROGRAMFILES = $PROGRAMFILES"
-
-    ; Literal "C:\Program Files\msys64" check
-    IfFileExists "C:\Program Files\msys64\usr\bin\bash.exe" 0 +4
-        MessageBox MB_OK "DEBUG: FOUND C:\Program Files\msys64\usr\bin\bash.exe"
+    ${If} ${FileExists} "C:\Program Files\msys64\usr\bin\bash.exe"
         StrCpy $MSYS2_DIR "C:\Program Files\msys64"
         StrCpy $MSYS2_FOUND "1"
         Goto msys2_done
+    ${EndIf}
 
-    MessageBox MB_OK "DEBUG: NOT found C:\Program Files\msys64\usr\bin\bash.exe"
-
-    IfFileExists "C:\Program Files\msys64\msys2_shell.cmd" 0 +3
+    ${If} ${FileExists} "C:\Program Files\msys64\msys2_shell.cmd"
         StrCpy $MSYS2_DIR "C:\Program Files\msys64"
         StrCpy $MSYS2_FOUND "1"
         Goto msys2_done
+    ${EndIf}
 
-    IfFileExists "$PROGRAMFILES\msys64\usr\bin\bash.exe" 0 +3
+    ${If} ${FileExists} "$PROGRAMFILES\msys64\usr\bin\bash.exe"
         StrCpy $MSYS2_DIR "$PROGRAMFILES\msys64"
         StrCpy $MSYS2_FOUND "1"
         Goto msys2_done
+    ${EndIf}
 
-    IfFileExists "$PROGRAMFILES\MSYS2\usr\bin\bash.exe" 0 +3
+    ${If} ${FileExists} "$PROGRAMFILES\MSYS2\usr\bin\bash.exe"
         StrCpy $MSYS2_DIR "$PROGRAMFILES\MSYS2"
         StrCpy $MSYS2_FOUND "1"
         Goto msys2_done
+    ${EndIf}
 
     ; Check registry (MSYS2 sometimes registers here)
     ReadRegStr $0 HKCU "Software\MSYS2" "InstallDir"
-    StrCmp $0 "" msys2_done 0
-    IfFileExists "$0\usr\bin\bash.exe" 0 +3
-        StrCpy $MSYS2_DIR $0
-        StrCpy $MSYS2_FOUND "1"
-        Goto msys2_done
-    IfFileExists "$0\msys2_shell.cmd" 0 msys2_done
-        StrCpy $MSYS2_DIR $0
-        StrCpy $MSYS2_FOUND "1"
+    ${If} $0 != ""
+        ${If} ${FileExists} "$0\usr\bin\bash.exe"
+            StrCpy $MSYS2_DIR $0
+            StrCpy $MSYS2_FOUND "1"
+            Goto msys2_done
+        ${EndIf}
+        ${If} ${FileExists} "$0\msys2_shell.cmd"
+            StrCpy $MSYS2_DIR $0
+            StrCpy $MSYS2_FOUND "1"
+        ${EndIf}
+    ${EndIf}
 
     msys2_done:
 
